@@ -15,6 +15,7 @@
 - Build: none. Start command: `npm start`. Node 18+.
 - Environment: `BASE_URL` (https URL), `PAYSTACK_SECRET_KEY` (test), `DATA_DIR` (point at a persistent disk/volume, otherwise bookings reset on redeploy), `SITE_PASSWORD` (recommended for a shared test link; user is `swan`), optionally `TEST_TOOLS=false`.
 - Health check: `GET /api/config`.
+- Render: `render.yaml` is included (New > Blueprint > select this repo), then set `BASE_URL` to the service URL. Free tier has no persistent disk, so test data resets on restart.
 
 ## Demo script (for the short demo video, ~2 min)
 1. Open the page on a phone-sized window. Pick two-bedroom, 3 guests, tap a check-in then check-out. Show greyed-out nights, the "too short" night, and the 1-night rejection message.

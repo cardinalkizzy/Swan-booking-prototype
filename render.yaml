@@ -1,0 +1,21 @@
+# Optional one-click setup for Render (render.com): New > Blueprint > pick this repo.
+# Afterwards set BASE_URL to your service URL (https://<name>.onrender.com) and, for real
+# Paystack TEST mode, PAYSTACK_SECRET_KEY (sk_test_...). Note: Render's free tier has no
+# persistent disk, so test bookings reset on redeploy/restart - fine for a demo.
+services:
+  - type: web
+    name: swan-booking-prototype
+    runtime: node
+    plan: free
+    buildCommand: echo "no build needed"
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: BASE_URL
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: SITE_PASSWORD
+        sync: false
+      - key: TEST_TOOLS
+        value: "true"
