@@ -1,0 +1,13 @@
+{
+  "name": "swan-direct-booking-prototype",
+  "version": "0.1.0",
+  "description": "Prototype direct booking page for Swan Luxury Homes (test mode only, zero dependencies)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "demo": "node scripts/demo.js"
+  }
+}

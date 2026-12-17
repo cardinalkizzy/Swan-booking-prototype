@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your booking · Swan Luxury Homes (prototype)</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="banner" role="note">PROTOTYPE · test mode · no real payments or bookings</div>
+<header class="site">
+  <div class="wordmark">Swan Luxury Homes</div>
+  <p class="tag">Book direct · Abuja</p>
+</header>
+<main>
+  <section class="card hero" id="state" aria-live="polite">
+    <div class="tick" id="icon">…</div>
+    <h1 id="title">Checking your payment…</h1>
+    <p class="muted" id="lead">One moment while we confirm it with Paystack.</p>
+    <div class="countdown hidden" id="countdown" aria-live="off"></div>
+  </section>
+  <section class="card hidden" id="details">
+    <h2>Booking details</h2>
+    <table class="kv" id="kv"></table>
+  </section>
+  <section class="card hidden" id="actions">
+    <a class="btn hidden" id="retry" href="#">Try payment again</a>
+    <a class="btn ghost" id="again" href="/">Back to the booking page</a>
+    <a class="btn ghost hidden" id="inbox" href="/test-tools/inbox">View the test confirmation email</a>
+  </section>
+  <p class="foot">Prototype for internal review</p>
+</main>
+<script src="/booking.js"></script>
+</body>
+</html>

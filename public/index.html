@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book direct · Swan Luxury Homes (prototype)</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="banner" role="note">PROTOTYPE · test mode · no real payments or bookings</div>
+<header class="site">
+  <div class="wordmark">Swan Luxury Homes</div>
+  <p class="tag">Book direct · Abuja</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="h-room">
+    <h2 id="h-room"><span class="step">1</span>Choose your apartment</h2>
+    <div class="options" id="options" role="radiogroup" aria-labelledby="h-room"></div>
+    <p class="note">Both options are the same apartment, so a stay on one blocks the other.</p>
+
+    <h2 style="margin-top:20px;font-size:17px">Guests</h2>
+    <div class="stepper">
+      <button type="button" id="g-minus" aria-label="Fewer guests">−</button>
+      <output id="g-val" aria-live="polite">2 guests</output>
+      <button type="button" id="g-plus" aria-label="More guests">+</button>
+    </div>
+    <p class="note" id="g-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-dates">
+    <h2 id="h-dates"><span class="step">2</span>Pick your dates</h2>
+    <p class="muted">Tap your check-in date, then your check-out date. Minimum stay: <span id="min-n">2</span> nights.</p>
+    <div class="calnav">
+      <button type="button" id="prev" aria-label="Previous month">‹</button>
+      <strong id="month-label" aria-live="polite"></strong>
+      <button type="button" id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal" id="cal-head" aria-hidden="true"></div>
+    <div class="cal" id="cal" role="grid" aria-label="Availability calendar"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i></i>Available</span>
+      <span><i class="na"></i>Unavailable</span>
+      <span><i class="held"></i>Held by another guest</span>
+      <span><i class="min"></i>Too short to book</span>
+      <span><i class="sel"></i>Your stay</span>
+    </div>
+    <div class="sel-summary" id="sel-summary">Choose your check-in date.</div>
+    <div class="msg hidden" id="cal-msg" role="alert"></div>
+    <details class="unavail" id="unavail">
+      <summary>Unavailable nights coming up</summary>
+      <div class="chips" id="unavail-list"></div>
+    </details>
+  </section>
+
+  <section class="card hidden" id="price-card" aria-labelledby="h-price">
+    <h2 id="h-price"><span class="step">3</span>Your price</h2>
+    <table class="price" id="price-table"></table>
+    <details class="nights"><summary>Night-by-night</summary><div id="price-nights"></div></details>
+  </section>
+
+  <section class="card hidden" id="pay-card" aria-labelledby="h-pay">
+    <h2 id="h-pay"><span class="step">4</span>Your details</h2>
+    <form id="pay-form" novalidate>
+      <label>Full name<input name="name" autocomplete="name" required maxlength="100"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></label>
+      <div class="msg hidden" id="form-msg" role="alert"></div>
+      <button class="btn" id="pay-btn" type="submit">Hold these nights &amp; pay</button>
+      <p class="note" id="hold-note"></p>
+    </form>
+  </section>
+
+  <p class="foot" id="foot">Prototype for internal review · <a href="/test-tools" id="tools-link" class="hidden">Test tools</a></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
