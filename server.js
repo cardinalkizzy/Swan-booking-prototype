@@ -29,7 +29,7 @@ function loadConfig(opts = {}) {
   const port = Number(opts.port ?? env.PORT ?? 3000);
   return {
     port,
-    baseUrl: (opts.baseUrl || env.BASE_URL || `http://localhost:${port}`).replace(/\/$/, ''),
+    baseUrl: (opts.baseUrl || env.BASE_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/$/, ''),
     paystackKey: (env.PAYSTACK_SECRET_KEY || '').trim(),
     dataFile: opts.dataFile === undefined ? path.join(env.DATA_DIR || path.join(__dirname, 'data'), 'swan-prototype.json') : opts.dataFile,
     testTools: String(env.TEST_TOOLS ?? 'true') !== 'false',
