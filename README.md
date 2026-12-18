@@ -14,13 +14,14 @@ With no Paystack key the app uses a **built-in Paystack simulator**, so everythi
 ## What it does (mapped to the brief)
 | Brief | Where |
 |---|---|
-| 1-/2-bedroom, guests, dates, unavailable nights, 2-night minimum, shared apartment blocks both | `lib/booking.js` (`validateStay`, `blockedMap`, `availability`), `public/app.js` calendar. Enforced on the server; the page only mirrors it. Sample availability = `SAMPLE_BLOCKS` in `lib/booking.js`. |
+| 1-/2-bedroom, **adults (16+) and children (under 16)** counted separately (limits: 2 adults one-bedroom, 4 adults two-bedroom, up to 5 children either option; enforced again on the server), dates, unavailable nights, 2-night minimum. Behind the scenes a hold/booking on either option blocks both for the occupied nights; checkout day stays open (not mentioned on the guest pages) | `lib/booking.js` (`validateStay`, `blockedMap`, `availability`), `public/app.js` calendar. Enforced on the server; the page only mirrors it. Sample availability = `SAMPLE_BLOCKS` in `lib/booking.js`. |
 | Nightly rates + full total before payment; editable test rates; deposit shown separately | `priceStay()`; edit rates/deposit/hold length at `/test-tools` (defaults ₦150,000 / ₦170,000, ₦50,000 test deposit, set 0 to remove) |
 | Re-check availability + hold during checkout; Paystack test only; confirm only after server verifies reference, amount, currency; holds expire; repeat notifications create no duplicates | `createHold()` (sync re-check + hold), `processPayment()`, `handleWebhook()`, `sweepExpired()` |
 | After verified payment: nights unavailable, branded confirmation page, confirmation email to test inbox, separate Guest Services alert, AppSheet recording shown | `public/booking.*`, `/test-tools/inbox`, `/test-tools/appsheet` (dry run only: no AppSheet code that sends, no AppSheet key) |
 
 ## Edge cases handled
 - Two guests racing for the same night: only one hold succeeds.
+- Checkout hold is 30 minutes by default (editable in `/test-tools`).
 - Webhook + redirect + retries arriving together/repeatedly: one booking, one set of emails.
 - Wrong amount or currency: rejected, Guest Services alerted, booking not confirmed.
 - Forged webhook: bad signature refused; even a correctly signed "paid" event is re-verified with Paystack.

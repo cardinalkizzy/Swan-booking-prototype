@@ -20,7 +20,7 @@ function setup() {
   return { store, service, paystack, advance: (s) => { t += s * 1000; } };
 }
 const guest = { name: 'Test Guest', email: 'guest@example.test', phone: '+2348000000000' };
-const stay = (o = {}) => ({ room: 'one', guests: 2, checkIn: '2026-12-18', checkOut: '2026-12-20', guest, ...o });
+const stay = (o = {}) => ({ room: 'one', adults: 2, children: 0, checkIn: '2026-12-18', checkOut: '2026-12-20', guest, ...o });
 
 test('two-night minimum is enforced on the server', () => {
   const { service } = setup();
@@ -47,11 +47,9 @@ test('a single free night between two blocks is shown as too short and cannot be
   assert.equal(service.quote(stay({ checkIn: '2027-01-14', checkOut: '2027-01-16' })).ok, false);
 });
 
-test('past dates and over-capacity guest counts are rejected', () => {
+test('past dates are rejected; guest limits are covered in guests.test.js', () => {
   const { service } = setup();
   assert.equal(service.quote(stay({ checkIn: '2026-12-10', checkOut: '2026-12-12' })).ok, false);
-  assert.equal(service.quote(stay({ guests: 3 })).errors[0].code, 'guests'); // one-bedroom sleeps 2
-  assert.equal(service.quote(stay({ room: 'two', guests: 4 })).ok, true);
 });
 
 test('prices come from the editable test rates, deposit shown separately', () => {
@@ -94,7 +92,7 @@ test('unpaid holds expire and release the nights', async () => {
   const { service, advance } = setup();
   const out = await service.startCheckout(stay());
   assert.equal(service.quote(stay()).ok, false);
-  advance(599);
+  advance(1799);
   assert.equal(service.quote(stay()).ok, false);
   advance(2);
   assert.equal(service.quote(stay()).ok, true);
@@ -192,7 +190,7 @@ test('late payment after expiry: recovered if nights still free, refund flagged 
   // recovered
   let s = setup();
   let a = await s.service.startCheckout(stay());
-  s.advance(700);
+  s.advance(1900);
   s.service.sweepExpired();
   s.paystack.markPaid(a.reference);
   assert.equal((await s.service.processPayment(a.reference, 'webhook')).result, 'confirmed');
@@ -200,7 +198,7 @@ test('late payment after expiry: recovered if nights still free, refund flagged 
   // taken by someone else
   s = setup();
   a = await s.service.startCheckout(stay());
-  s.advance(700);
+  s.advance(1900);
   const other = await s.service.startCheckout(stay({ room: 'two', guests: 2, guest: { ...guest, email: 'other@example.test' } }));
   s.paystack.markPaid(other.reference);
   await s.service.processPayment(other.reference, 'webhook');
@@ -260,7 +258,7 @@ test('end to end over HTTP with the simulator', async () => {
     const checkOut = (() => { const d = new Date(checkIn + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 2); return d.toISOString().slice(0, 10); })();
     const bad = await j('/api/checkout', { room: 'one', guests: 9, checkIn, checkOut, guest });
     assert.equal(bad.status, 422);
-    const out = await j('/api/checkout', { room: 'one', guests: 2, checkIn, checkOut, guest });
+    const out = await j('/api/checkout', { room: 'one', adults: 2, children: 0, checkIn, checkOut, guest });
     assert.equal(out.status, 201);
     assert.match(out.body.authorizationUrl, /mock-paystack\/checkout/);
     const form = new URLSearchParams({ reference: out.body.reference, action: 'success_dup' });

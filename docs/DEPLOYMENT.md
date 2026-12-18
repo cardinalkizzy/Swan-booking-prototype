@@ -18,9 +18,9 @@
 - Render: `render.yaml` is included (New > Blueprint > select this repo), then set `BASE_URL` to the service URL. Free tier has no persistent disk, so test data resets on restart.
 
 ## Demo script (for the short demo video, ~2 min)
-1. Open the page on a phone-sized window. Pick two-bedroom, 3 guests, tap a check-in then check-out. Show greyed-out nights, the "too short" night, and the 1-night rejection message.
+1. Open the page on a phone-sized window. Pick two-bedroom, 3 adults and 2 children, tap a check-in then check-out. Show greyed-out nights, the "too short" night, and the 1-night rejection message.
 2. Show price: rate x nights, deposit on its own line, total.
 3. Enter details, "Hold these nights & pay", pay successfully. Show the confirmation page.
 4. `/test-tools/inbox` (guest email + separate Guest Services alert), `/test-tools/appsheet`, then reload the calendar: the nights are now unavailable.
-5. `/test-tools`: set hold length to 15 seconds, start another booking, close the payment page without paying, watch the nights show as "held", then free up after 15s.
+5. `/test-tools`: set hold length to 15 seconds, start another booking, close the payment page without paying, watch the nights show as "held", then free up after 15s. Afterwards set it back to 1800 (the 30-minute default).
 `docs/demo-transcript.txt` is a recorded run of both flows.

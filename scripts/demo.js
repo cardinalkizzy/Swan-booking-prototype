@@ -40,20 +40,20 @@ const stateOf = (nights, date) => { const n = nights.find((x) => x.date === date
   let av = (await j('/api/availability')).body;
   const ci = firstFreeRun(av.nights, 3, 0);
   const co = addDays(ci, 3);
-  say(`1. Guest picks the TWO-bedroom option, 3 guests, ${ci} to ${co} (3 nights).`);
-  const q = (await j('/api/quote', { room: 'two', guests: 3, checkIn: ci, checkOut: co })).body;
+  say(`1. Guest picks the TWO-bedroom option, 3 adults + 2 children, ${ci} to ${co} (3 nights).`);
+  const q = (await j('/api/quote', { room: 'two', adults: 3, children: 2, checkIn: ci, checkOut: co })).body;
   say(`2. Price shown before payment: ${naira(q.pricing.nightlyRate)} x ${q.pricing.nightCount} nights = ${naira(q.pricing.subtotal)}`);
   say(`   Test deposit (separate line):  ${naira(q.pricing.deposit)}`);
   say(`   Total to pay now:              ${naira(q.pricing.total)}`);
   say('3. Two-night minimum check: a 1-night request ->');
-  const one = (await j('/api/quote', { room: 'two', guests: 2, checkIn: ci, checkOut: addDays(ci, 1) })).body;
+  const one = (await j('/api/quote', { room: 'two', adults: 2, children: 0, checkIn: ci, checkOut: addDays(ci, 1) })).body;
   say(`   rejected: "${one.errors[0].message}"`);
 
-  const out = (await j('/api/checkout', { room: 'two', guests: 3, checkIn: ci, checkOut: co, guest })).body;
+  const out = (await j('/api/checkout', { room: 'two', adults: 3, children: 2, checkIn: ci, checkOut: co, guest })).body;
   say(`4. Availability re-checked and nights HELD; payment started. Reference ${out.reference}`);
   av = (await j('/api/availability')).body;
   say(`   Night ${ci} is now: ${stateOf(av.nights, ci)}   <- held, and it blocks BOTH options (same apartment)`);
-  const clash = await j('/api/checkout', { room: 'one', guests: 2, checkIn: ci, checkOut: co, guest });
+  const clash = await j('/api/checkout', { room: 'one', adults: 2, children: 0, checkIn: ci, checkOut: co, guest });
   say(`   Another guest trying the ONE-bedroom for the same nights: HTTP ${clash.status} "${clash.body.error.message}"`);
 
   say('5. Guest pays on the (simulated) Paystack page. Paystack sends the webhook 3x at once, then redirects back.');
@@ -74,11 +74,11 @@ const stateOf = (nights, date) => { const n = nights.find((x) => x.date === date
   // ---------------- B: unpaid hold expires ----------------
   say('\nB. UNPAID HOLD EXPIRING');
   app.store.state.settings = { ...app.store.state.settings, holdSeconds: 10 };
-  say('1. Hold length set to 10 seconds for this demo (normally 10 minutes; editable in /test-tools).');
+  say('1. Hold length set to 10 seconds for this demo (normally 30 minutes; editable in /test-tools).');
   av = (await j('/api/availability')).body;
   const ci2 = firstFreeRun(av.nights, 2, 1);
   const co2 = addDays(ci2, 2);
-  const out2 = (await j('/api/checkout', { room: 'one', guests: 2, checkIn: ci2, checkOut: co2, guest })).body;
+  const out2 = (await j('/api/checkout', { room: 'one', adults: 2, children: 0, checkIn: ci2, checkOut: co2, guest })).body;
   say(`2. Guest holds the ONE-bedroom ${ci2} to ${co2}, is sent to payment, and does NOT pay. Reference ${out2.reference}`);
   av = (await j('/api/availability')).body;
   say(`   Night ${ci2} is: ${stateOf(av.nights, ci2)}`);
@@ -91,7 +91,7 @@ const stateOf = (nights, date) => { const n = nights.find((x) => x.date === date
   say(`4. Hold status: ${after.status.toUpperCase()}.  Night ${ci2} is now: ${stateOf(av.nights, ci2)}`);
   const noPay = (await j('/api/payments/verify', { reference: out2.reference })).body;
   say(`5. Checking the unpaid reference: ${noPay.result}; booking stays ${noPay.booking.status.toUpperCase()}, no email sent (inbox still ${app.store.state.outbox.length} messages).`);
-  const again = await j('/api/checkout', { room: 'two', guests: 2, checkIn: ci2, checkOut: co2, guest: { ...guest, email: 'next.guest@example.test' } });
+  const again = await j('/api/checkout', { room: 'two', adults: 2, children: 0, checkIn: ci2, checkOut: co2, guest: { ...guest, email: 'next.guest@example.test' } });
   say(`6. Another guest can now hold those nights: HTTP ${again.status}`);
 
   say('\nDemo complete. Nothing live was touched: no real payments, no real email, no AppSheet writes.');

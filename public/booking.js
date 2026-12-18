@@ -20,7 +20,7 @@
 
   function rows(b) {
     const p = b.pricing;
-    const list = [['Reference', b.paymentReference], ['Apartment option', b.roomLabel], ['Guests', b.guests], ['Check-in', long(b.checkIn)], ['Check-out', long(b.checkOut)], ['Nights', p.nightCount],
+    const list = [['Reference', b.paymentReference], ['Apartment option', b.roomLabel], ['Adults (16 and over)', b.adults], ['Children (under 16)', b.children], ['Check-in', long(b.checkIn)], ['Check-out', long(b.checkOut)], ['Nights', p.nightCount],
       ['Nightly rate', naira(p.nightlyRate)], ['Stay total', naira(p.subtotal)]];
     if (p.deposit > 0) list.push(['Refundable deposit (separate)', naira(p.deposit)]);
     list.push([b.status === 'confirmed' ? 'Total paid (test)' : 'Total due', naira(p.total)]);

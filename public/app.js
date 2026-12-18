@@ -2,7 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const ROOMS = { one: 'One-bedroom', two: 'Two-bedroom' };
-  const state = { cfg: null, avail: new Map(), today: null, room: 'one', guests: 2, checkIn: null, checkOut: null, month: null, firstMonth: null, quoteToken: 0 };
+  const state = { cfg: null, avail: new Map(), today: null, room: 'one', adults: 2, children: 0, checkIn: null, checkOut: null, month: null, firstMonth: null, quoteToken: 0 };
 
   // ---------- helpers ----------
   const naira = (n) => '₦' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -34,15 +34,22 @@
     box.replaceChildren(...Object.keys(ROOMS).map((key) => h('button', {
       type: 'button', class: 'opt', role: 'radio', 'aria-checked': String(state.room === key),
       onclick: () => { state.room = key; clampGuests(); renderOptions(); renderGuests(); onSelectionChanged(); },
-    }, h('b', {}, ROOMS[key]), h('div', { class: 'rate' }, naira(state.cfg.rates[key]) + ' / night'), h('small', {}, `Sleeps up to ${state.cfg.maxGuests[key]}`))));
+    }, h('b', {}, ROOMS[key]), h('div', { class: 'rate' }, naira(state.cfg.rates[key]) + ' / night'), h('small', {}, `Up to ${state.cfg.maxAdults[key]} adults + ${state.cfg.maxChildren} children`))));
   }
-  function clampGuests() { state.guests = Math.max(1, Math.min(state.guests, state.cfg.maxGuests[state.room])); }
+  function clampGuests() {
+    state.adults = Math.max(1, Math.min(state.adults, state.cfg.maxAdults[state.room]));
+    state.children = Math.max(0, Math.min(state.children, state.cfg.maxChildren));
+  }
   function renderGuests() {
-    const max = state.cfg.maxGuests[state.room];
-    $('g-val').textContent = `${state.guests} guest${state.guests === 1 ? '' : 's'}`;
-    $('g-minus').disabled = state.guests <= 1;
-    $('g-plus').disabled = state.guests >= max;
-    $('g-note').textContent = `The ${ROOMS[state.room].toLowerCase()} option sleeps up to ${max} guests.`;
+    const maxA = state.cfg.maxAdults[state.room];
+    const maxC = state.cfg.maxChildren;
+    $('a-val').textContent = String(state.adults);
+    $('c-val').textContent = String(state.children);
+    $('a-minus').disabled = state.adults <= 1;
+    $('a-plus').disabled = state.adults >= maxA;
+    $('c-minus').disabled = state.children <= 0;
+    $('c-plus').disabled = state.children >= maxC;
+    $('g-note').textContent = `${ROOMS[state.room]}: up to ${maxA} adults (16 and over). Up to ${maxC} children (under 16) with either option.`;
   }
 
   // ---------- date rules (mirrors the server; the server is the real enforcer) ----------
@@ -140,7 +147,7 @@
     if (!(state.checkIn && state.checkOut)) return;
     const token = ++state.quoteToken;
     try {
-      const q = await api('/api/quote', { body: { room: state.room, guests: state.guests, checkIn: state.checkIn, checkOut: state.checkOut } });
+      const q = await api('/api/quote', { body: { room: state.room, adults: state.adults, children: state.children, checkIn: state.checkIn, checkOut: state.checkOut } });
       if (token !== state.quoteToken) return;
       if (!q.ok) { setMsg($('cal-msg'), q.errors.map((e) => e.message).join(' ')); return; }
       renderPrice(q.pricing);
@@ -167,7 +174,7 @@
     const f = ev.target; const msg = $('form-msg'); clearMsg(msg);
     const btn = $('pay-btn'); btn.disabled = true; btn.textContent = 'Checking availability…';
     try {
-      const out = await api('/api/checkout', { body: { room: state.room, guests: state.guests, checkIn: state.checkIn, checkOut: state.checkOut, guest: { name: f.name.value, email: f.email.value, phone: f.phone.value } } });
+      const out = await api('/api/checkout', { body: { room: state.room, adults: state.adults, children: state.children, checkIn: state.checkIn, checkOut: state.checkOut, guest: { name: f.name.value, email: f.email.value, phone: f.phone.value } } });
       btn.textContent = 'Taking you to payment…';
       window.location.href = out.authorizationUrl;
     } catch (e) {
@@ -195,8 +202,11 @@
       : 'PROTOTYPE · Paystack TEST mode · use Paystack test cards only · no real bookings';
     show($('tools-link'), cfg.testTools);
     $('cal-head').replaceChildren(...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => h('div', { class: 'dow' }, d)));
-    $('g-minus').onclick = () => { state.guests--; renderGuests(); onSelectionChanged(); };
-    $('g-plus').onclick = () => { state.guests++; renderGuests(); onSelectionChanged(); };
+    const bump = (key, d) => () => { state[key] += d; clampGuests(); renderGuests(); onSelectionChanged(); };
+    $('a-minus').onclick = bump('adults', -1);
+    $('a-plus').onclick = bump('adults', 1);
+    $('c-minus').onclick = bump('children', -1);
+    $('c-plus').onclick = bump('children', 1);
     $('prev').onclick = () => { state.month = addMonths(state.month, -1); renderCalendar(); };
     $('next').onclick = () => { state.month = addMonths(state.month, 1); renderCalendar(); };
     $('pay-form').addEventListener('submit', submit);

@@ -114,7 +114,7 @@ function createApp(opts = {}) {
     // ---- API ----
     if (m === 'GET' && p === '/api/config') {
       const s = service.settings();
-      return json(res, 200, { rates: s.rates, depositNgn: s.depositNgn, minNights: s.minNights, maxNights: s.maxNights, maxGuests: s.maxGuests, holdSeconds: s.holdSeconds, currency: s.currency, mode: paystack.mode, testTools: cfg.testTools });
+      return json(res, 200, { rates: s.rates, depositNgn: s.depositNgn, minNights: s.minNights, maxNights: s.maxNights, maxAdults: s.maxAdults, maxChildren: s.maxChildren, holdSeconds: s.holdSeconds, currency: s.currency, mode: paystack.mode, testTools: cfg.testTools });
     }
     if (m === 'GET' && p === '/api/availability') return json(res, 200, service.availability());
     if (m === 'POST' && p === '/api/quote') return json(res, 200, service.quote(await readJson(req)));

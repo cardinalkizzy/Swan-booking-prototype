@@ -17,13 +17,23 @@
   <section class="card" aria-labelledby="h-room">
     <h2 id="h-room"><span class="step">1</span>Choose your apartment</h2>
     <div class="options" id="options" role="radiogroup" aria-labelledby="h-room"></div>
-    <p class="note">Both options are the same apartment, so a stay on one blocks the other.</p>
 
     <h2 style="margin-top:20px;font-size:17px">Guests</h2>
-    <div class="stepper">
-      <button type="button" id="g-minus" aria-label="Fewer guests">−</button>
-      <output id="g-val" aria-live="polite">2 guests</output>
-      <button type="button" id="g-plus" aria-label="More guests">+</button>
+    <div class="guestrow">
+      <div><b>Adults</b><small>16 and over</small></div>
+      <div class="stepper">
+        <button type="button" id="a-minus" aria-label="Fewer adults">−</button>
+        <output id="a-val" aria-live="polite">2</output>
+        <button type="button" id="a-plus" aria-label="More adults">+</button>
+      </div>
+    </div>
+    <div class="guestrow">
+      <div><b>Children</b><small>under 16</small></div>
+      <div class="stepper">
+        <button type="button" id="c-minus" aria-label="Fewer children">−</button>
+        <output id="c-val" aria-live="polite">0</output>
+        <button type="button" id="c-plus" aria-label="More children">+</button>
+      </div>
     </div>
     <p class="note" id="g-note"></p>
   </section>

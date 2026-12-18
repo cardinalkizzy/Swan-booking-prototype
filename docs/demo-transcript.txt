@@ -2,33 +2,33 @@ SWAN DIRECT BOOKING PROTOTYPE - scripted demo (test mode, local Paystack simulat
 ==============================================================================
 
 A. SUCCESSFUL TEST PAYMENT
-1. Guest picks the TWO-bedroom option, 3 guests, 2026-12-17 to 2026-12-20 (3 nights).
+1. Guest picks the TWO-bedroom option, 3 adults + 2 children, 2026-12-18 to 2026-12-21 (3 nights).
 2. Price shown before payment: ₦170,000 x 3 nights = ₦510,000
    Test deposit (separate line):  ₦50,000
    Total to pay now:              ₦560,000
 3. Two-night minimum check: a 1-night request ->
    rejected: "Minimum stay is 2 nights."
-4. Availability re-checked and nights HELD; payment started. Reference SLH-A7EDA9310258-1
-   Night 2026-12-17 is now: UNAVAILABLE (held)   <- held, and it blocks BOTH options (same apartment)
+4. Availability re-checked and nights HELD; payment started. Reference SLH-3353F8C10715-1
+   Night 2026-12-18 is now: UNAVAILABLE (held)   <- held, and it blocks BOTH options (same apartment)
    Another guest trying the ONE-bedroom for the same nights: HTTP 409 "Some of those nights are not available."
 5. Guest pays on the (simulated) Paystack page. Paystack sends the webhook 3x at once, then redirects back.
 6. Confirmation page checks the reference again: already_confirmed. Booking status: CONFIRMED
    Server verified reference, amount (₦560,000) and currency (NGN) with Paystack before confirming.
-   Night 2026-12-17 is now: UNAVAILABLE (booked)
+   Night 2026-12-18 is now: UNAVAILABLE (booked)
 7. Test inbox has 2 messages (not 3x or 6x despite duplicate notifications):
-   - [guest-confirmation] to demo.guest@example.test: [TEST] Your Swan Luxury Homes booking SLH-A7EDA9310258-1
-   - [guest-services-alert] to guest-services@swan-test.invalid: [TEST] New direct booking SLH-A7EDA9310258-1 · Thu, 17 December 2026 - Sun, 20 December 2026
+   - [guest-confirmation] to demo.guest@example.test: [TEST] Your Swan Luxury Homes booking SLH-3353F8C10715-1
+   - [guest-services-alert] to guest-services@swan-test.invalid: [TEST] New direct booking SLH-3353F8C10715-1 · Fri, 18 December 2026 - Mon, 21 December 2026
 8. Bookings in the system: 1 (no duplicates)
 9. AppSheet preview (dry run - NOT sent): POST https://api.appsheet.com/api/v2/apps/YOUR-APPSHEET-APP-ID/tables/DirectBookings/Action
-   Row: {"BookingID":"A7EDA9310258","PaymentReference":"SLH-A7EDA9310258-1","Status":"Confirmed","Channel":"Direct - swanprime.com","UnitOption":"Two-bedroom","Guests":3,"CheckIn":"2026-12-17","CheckOut":"2026-12-20","Nights":3,"NightlyRate":170000,"StayTotal":510000,"Deposit":50000,"TotalPaid":560000,"Currency":"NGN","GuestName":"Demo Guest","GuestEmail":"demo.guest@example.test","GuestPhone":"+2348000000000","PaymentMode":"Paystack TEST (local simulator)","ConfirmedAt":"2026-12-17T21:53:11.428Z","IsTestRecord":true}
+   Row: {"BookingID":"3353F8C10715","PaymentReference":"SLH-3353F8C10715-1","Status":"Confirmed","Channel":"Direct - swanprime.com","UnitOption":"Two-bedroom","Adults":3,"Children":2,"CheckIn":"2026-12-18","CheckOut":"2026-12-21","Nights":3,"NightlyRate":170000,"StayTotal":510000,"Deposit":50000,"TotalPaid":560000,"Currency":"NGN","GuestName":"Demo Guest","GuestEmail":"demo.guest@example.test","GuestPhone":"+2348000000000","PaymentMode":"Paystack TEST (local simulator)","ConfirmedAt":"2026-12-18T14:55:31.762Z","IsTestRecord":true}
 
 B. UNPAID HOLD EXPIRING
-1. Hold length set to 10 seconds for this demo (normally 10 minutes; editable in /test-tools).
-2. Guest holds the ONE-bedroom 2026-12-27 to 2026-12-29, is sent to payment, and does NOT pay. Reference SLH-19E5FED31667-1
-   Night 2026-12-27 is: UNAVAILABLE (held)
+1. Hold length set to 10 seconds for this demo (normally 30 minutes; editable in /test-tools).
+2. Guest holds the ONE-bedroom 2026-12-28 to 2026-12-30, is sent to payment, and does NOT pay. Reference SLH-E90777AB60A8-1
+   Night 2026-12-28 is: UNAVAILABLE (held)
    Hold status: held (10s left)
 3. Waiting for the hold to expire...
-4. Hold status: EXPIRED.  Night 2026-12-27 is now: available
+4. Hold status: EXPIRED.  Night 2026-12-28 is now: available
 5. Checking the unpaid reference: not_paid; booking stays EXPIRED, no email sent (inbox still 2 messages).
 6. Another guest can now hold those nights: HTTP 201
 
